@@ -1,0 +1,32 @@
+javac -encoding UTF-8 -cp src/main/java -d bin src/main/java/Main.java
+java -cp bin Main
+
+int version = 2;
+String ecLevel = "L";
+String dataA = "https://www.aa.com/";
+String dataB = "https://www.ba.com/";
+
+int version = 2;
+String ecLevel = "L";
+String dataA = "https://www.zoom.com/";
+String dataB = "https://www.loom.com/";
+
+int version = 3;
+String ecLevel = "M";
+String dataA = "https://sites.google.com/view/kobe-cx";
+String dataB = "https://sites.google.com/view/kobe-ab";
+
+int version = 3;
+String ecLevel = "L";
+String dataA = "https://docs.python.org/3.13/library/pathlib.html";
+String dataB = "https://docs.python.org/3.14/library/pathlib.html";
+
+int version = 4;
+String ecLevel = "L";
+String dataA = "https://docs.pytorch.org/docs/2.12/generated/torch.nn.MaxPool1d.html";
+String dataB = "https://docs.pytorch.org/docs/2.12/generated/torch.nn.MaxPool2d.html ";
+
+int version = 2;
+String ecLevel = "Q";
+String dataA = "hogehoge.com";
+String dataB = "hogehogeecom";
