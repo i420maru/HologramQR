@@ -31,8 +31,8 @@ public class Main {
         // === ユーザーの入力 ここから ===
         int version = 2;
         String ecLevel = "L";
-        String dataA = "https://www.aaaaaaaaaaaaaaa";
-        String dataB = "https://www.bbbbaaaaaaaaaaa";
+        String dataA = "https://www.aaaaaaaaa";
+        String dataB = "https://www.bbbbaaaaa";
         // === ユーザーの入力 ここまで =
 
         // モードの指定
@@ -77,7 +77,7 @@ public class Main {
         }
         System.out.println("全数探索数: " + exhaustiveSearchNum);
 
-        // 探索ループ
+        // 符号語探索により符号語Bを生成
         int[] codewordB = CodewordSearch.codewordSearch(codewordA, informationCodeB, n, k, k1, t);
 
         // 符号語Cを生成
