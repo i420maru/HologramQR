@@ -63,12 +63,12 @@ public class RSErasure {
         // printPolynomial("誤り評価多項式 Ω(x)", omega);
         // System.out.println();
 
-        // // 誤り評価多項式の x^m 以上の係数を確認し、復号できない組を除外する
-        // for(int degree = m; degree < syndNum; degree++){
-        //     if(omega[degree] != 0){
-        //         return null;
-        //     }
-        // }
+        // 誤り評価多項式の x^m 以上の係数を確認し、復号できない組を除外する
+        for(int degree = m; degree < syndNum; degree++){
+            if(omega[degree] != 0){
+                return null;
+            }
+        }
 
         // 誤り評価多項式と消失位置多項式の形式微分を使って、各消失位置の値を求める
         int[] locatorDerivative = new int[locator.length - 1];
