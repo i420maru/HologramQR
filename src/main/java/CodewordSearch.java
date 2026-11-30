@@ -41,104 +41,135 @@ public class CodewordSearch {
                 erasuredCodewordB[erasurePosition] = 0;
             }
 
+            // 毎ループごとに表示
+            // System.out.println(searchCount + "回目の復号計算");
+
             // 消失点を含んだ符号語Bをユークリッド法で復号
             int[] codewordB = RSErasure.decodeWithErasures(erasuredCodewordB, n, n - k, erasurePositions);
 
-            // 符号語AとBの和Cを作る
-            int[] codewordC = new int[n];
-            for (int i = 0; i < n; i++) {
-                codewordC[i] = GF256.add(codewordA[i], codewordB[i]);
-            }
+            // 復号できた組だけ、距離とドットの条件を表示する
+            if (codewordB != null) {
 
-            // 符号語A'とB'の距離を測る
-            int distanceAB = 0;
-            for (int i = 0; i < n; i++) {
-                if (codewordC[i] != 0) {
-                    distanceAB++;
-                }
-            }
-            int distanceA1B1 = distanceAB - (2 * t);
-
-            // 符号語Cの1ビットシンボルの個数と位置を記録
-            int[] onebitSymbolPositions = new int[n];
-            int onebitSymbolNum = 0;
-            int onebitPositionSum = 0;
-            for (int i = 0; i < n; i++) {
-                if (Integer.bitCount(codewordC[i]) == 1) {
-                    onebitSymbolPositions[onebitSymbolNum] = i;
-                    onebitSymbolNum++;
-                    onebitPositionSum += i;
-                }
-            }
-            int[] recordedPositions = Arrays.copyOf(onebitSymbolPositions, onebitSymbolNum);
-
-            // 距離が2t+2以下で末尾の2シンボルがともに1ビットかどうかを判定する
-            boolean meetsExitCondition = distanceA1B1 <= targetDistance
-                    && Integer.bitCount(codewordC[n - 2]) == 1
-                    && Integer.bitCount(codewordC[n - 1]) == 1;
-
-            // 初回と終了時は採用し、それ以外は距離、個数、位置番号の和の順に比較する
-            if (meetsExitCondition || bestSearchCount == 0 || distanceA1B1 < bestDistanceA1B1 ||
-                    (distanceA1B1 == bestDistanceA1B1 && onebitSymbolNum > bestOnebitSymbPositions.length) ||
-                    (distanceA1B1 == bestDistanceA1B1 && onebitSymbolNum == bestOnebitSymbPositions.length
-                            && onebitPositionSum > bestOnebitPositionSum)) {
-
-                // 採用した候補を記録する
-                bestCodewordB = codewordB;
-                bestSearchCount = searchCount;
-                bestErasurePositions = erasurePositions.clone();
-                bestDistanceA1B1 = distanceA1B1;
-                bestOnebitSymbPositions = recordedPositions;
-                bestOnebitPositionSum = onebitPositionSum;
-
-                // 採用した候補の2ビットシンボルの位置番号を集める
-                int[] currentTwobitPositions = new int[n];
-                int currentTwobitCount = 0;
+                // 符号語AとBの和Cを作る
+                int[] codewordC = new int[n];
                 for (int i = 0; i < n; i++) {
-                    if (Integer.bitCount(codewordC[i]) == 2) {
-                        currentTwobitPositions[currentTwobitCount] = i;
-                        currentTwobitCount++;
+                    codewordC[i] = GF256.add(codewordA[i], codewordB[i]);
+                }
+
+                // 符号語A'とB'の距離を測る
+                int distanceAB = 0;
+                for (int i = 0; i < n; i++) {
+                    if (codewordC[i] != 0) {
+                        distanceAB++;
                     }
                 }
-                int[] currentRecordedTwobitPositions = Arrays.copyOf(currentTwobitPositions, currentTwobitCount);
+                int distanceA1B1 = distanceAB - (2 * t);
 
-                // 異なるビット数が少ない順に選び、同じビット数なら位置番号が大きいものを優先する
-                int remainingSelections = distanceA1B1;
-                int dotCount = 0;
-                boolean[] dotTargets = new boolean[n];
-                for (int bitCount = 1; bitCount <= 8; bitCount++) {
-                    for (int i = n - 1; i >= 0; i--) {
-                        if (remainingSelections > 0 && Integer.bitCount(codewordC[i]) == bitCount) {
-                            dotTargets[i] = true;
-                            dotCount += bitCount;
-                            remainingSelections--;
+                // 消失数がn-k未満で復号できた回を表示する
+                if (erasurePositions.length < n - k) {
+                    System.out.println("探索" + searchCount + "回目");
+                    System.out.println("消失点の個数" + erasurePositions.length);
+                    System.out.println("消失位置: " + Arrays.toString(erasurePositions));
+                    System.out.println("符号語A'B'間の距離: " + distanceA1B1);
+                    System.out.println();
+                }
+
+                // 最良距離を書き換える前に、距離が縮まったかを記録する
+                boolean distanceImproved = (bestSearchCount != 0) && (distanceA1B1 < bestDistanceA1B1);
+
+                // 符号語Cの1ビットシンボルの個数と位置を記録
+                int[] onebitSymbolPositions = new int[n];
+                int onebitSymbolNum = 0;
+                int onebitPositionSum = 0;
+                for (int i = 0; i < n; i++) {
+                    if (Integer.bitCount(codewordC[i]) == 1) {
+                        onebitSymbolPositions[onebitSymbolNum] = i;
+                        onebitSymbolNum++;
+                        onebitPositionSum += i;
+                    }
+                }
+                int[] recordedPositions = Arrays.copyOf(onebitSymbolPositions, onebitSymbolNum);
+
+                // 距離が2t+2以下で末尾の2シンボルがともに1ビットかどうかを判定する
+                boolean meetsExitCondition = distanceA1B1 <= targetDistance
+                        && Integer.bitCount(codewordC[n - 2]) == 1
+                        && Integer.bitCount(codewordC[n - 1]) == 1;
+
+                // 初回と終了時は採用し、それ以外は距離、個数、位置番号の和の順に比較する
+                if (meetsExitCondition || bestSearchCount == 0 || distanceA1B1 < bestDistanceA1B1 ||
+                        (distanceA1B1 == bestDistanceA1B1 && onebitSymbolNum > bestOnebitSymbPositions.length) ||
+                        (distanceA1B1 == bestDistanceA1B1 && onebitSymbolNum == bestOnebitSymbPositions.length
+                                && onebitPositionSum > bestOnebitPositionSum)) {
+
+                    // 採用した候補を記録する
+                    bestCodewordB = codewordB;
+                    bestSearchCount = searchCount;
+                    bestErasurePositions = erasurePositions.clone();
+                    bestDistanceA1B1 = distanceA1B1;
+                    bestOnebitSymbPositions = recordedPositions;
+                    bestOnebitPositionSum = onebitPositionSum;
+
+                    // 採用した候補の2ビットシンボルの位置番号を集める
+                    int[] currentTwobitPositions = new int[n];
+                    int currentTwobitCount = 0;
+                    for (int i = 0; i < n; i++) {
+                        if (Integer.bitCount(codewordC[i]) == 2) {
+                            currentTwobitPositions[currentTwobitCount] = i;
+                            currentTwobitCount++;
                         }
                     }
-                }
-                java.util.List<Integer> dotTargetPositions = new java.util.ArrayList<>();
-                for (int i = 0; i < n; i++) {
-                    if (dotTargets[i]) {
-                        dotTargetPositions.add(i);
+                    int[] currentRecordedTwobitPositions = Arrays.copyOf(currentTwobitPositions, currentTwobitCount);
+
+                    // 異なるビット数が少ない順に選び、同じビット数なら位置番号が大きいものを優先する
+                    int remainingSelections = distanceA1B1;
+                    int dotCount = 0;
+                    boolean[] dotTargets = new boolean[n];
+                    for (int bitCount = 1; bitCount <= 8; bitCount++) {
+                        for (int i = n - 1; i >= 0; i--) {
+                            if (remainingSelections > 0 && Integer.bitCount(codewordC[i]) == bitCount) {
+                                dotTargets[i] = true;
+                                dotCount += bitCount;
+                                remainingSelections--;
+                            }
+                        }
                     }
+                    java.util.List<Integer> dotTargetPositions = new java.util.ArrayList<>();
+                    for (int i = 0; i < n; i++) {
+                        if (dotTargets[i]) {
+                            dotTargetPositions.add(i);
+                        }
+                    }
+
+                    // 記録した回の探索結果を表示する
+                    System.out.println("探索" + searchCount + "回目");
+                    System.out.println("消失位置: " + Arrays.toString(erasurePositions));
+                    System.out.println("符号語A'B'間の距離: " + distanceA1B1);
+                    // System.out.println("1ビットシンボルの位置番号: " + Arrays.toString(recordedPositions));
+                    // System.out.println("2ビットシンボルの位置番号: " +
+                    // Arrays.toString(currentRecordedTwobitPositions));
+                    System.out.println("ドットを付加するシンボルの位置番号: " + dotTargetPositions);
+                    System.out.println("ドットの個数: " + dotCount);
+                    System.out.println();
+
+                    // 終了条件を満たした候補は、表示してから探索を終える
+                    if (meetsExitCondition) {
+                        break;
+                    }
+
                 }
 
-                // 記録した回の探索結果を表示する
-                System.out.println("探索" + searchCount + "回目");
-                System.out.println("消失位置: " + Arrays.toString(erasurePositions));
-                System.out.println("符号語A'B'間の距離: " + distanceA1B1);
-                // System.out.println("1ビットシンボルの位置番号: " + Arrays.toString(recordedPositions));
-                // System.out.println("2ビットシンボルの位置番号: " + Arrays.toString(currentRecordedTwobitPositions));
-                System.out.println("ドットを付加するシンボルの位置番号: " + dotTargetPositions);
-                System.out.println("ドットの個数: " + dotCount);
-                System.out.println();
-
-                // 終了条件を満たした候補は、表示してから探索を終える
-                if (meetsExitCondition) {
-                    break;
+                // 距離が縮まった消失数を1個減らして再開
+                if ((distanceImproved == true) && (erasurePositions.length > 0)) {
+                    erasurePositions = new int[erasurePositions.length - 1];
+                    for (int i = 0; i < erasurePositions.length; i++) {
+                        erasurePositions[i] = n - 1 - i;
+                    }
+                    continue;
                 }
 
             }
 
+            // 同じ消失点の個数で次の組へ
             // 右側の要素の分だけ位置を残し、まだ減らせる要素を右から探す
             int candidateStart = informationCodeB.length;
             int erasureCount = erasurePositions.length;

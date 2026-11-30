@@ -14,7 +14,7 @@ public class RSErasure {
     public static int[] decodeWithErasures(int[] receivedWord, int n, int syndNum, int[] erasurePositions) {
 
         // 訂正可能をを確認する
-        if(receivedWord.length != n || erasurePositions.length > syndNum){
+        if (receivedWord.length != n || erasurePositions.length > syndNum) {
             throw new IllegalArgumentException("受信語の長さ、または消失位置の個数が不正です");
         }
 
@@ -41,7 +41,6 @@ public class RSErasure {
         locator[0] = 1;
         for (int j = 0; j < m; j++) {
             int positionValue = GF256.alphaPow(n - 1 - E[j]);
-
             for (int degree = j + 1; degree >= 1; degree--) {
                 int term = GF256.mul(positionValue, locator[degree - 1]);
                 locator[degree] = GF256.add(locator[degree], term);
@@ -57,6 +56,19 @@ public class RSErasure {
                 omega[degree] = GF256.add(omega[degree], term);
             }
         }
+
+        // 多項式を表示
+        // printPolynomial("シンドローム多項式 S(x)", syndromes);
+        // printPolynomial("消失位置多項式 Λ(x)", locator);
+        // printPolynomial("誤り評価多項式 Ω(x)", omega);
+        // System.out.println();
+
+        // // 誤り評価多項式の x^m 以上の係数を確認し、復号できない組を除外する
+        // for(int degree = m; degree < syndNum; degree++){
+        //     if(omega[degree] != 0){
+        //         return null;
+        //     }
+        // }
 
         // 誤り評価多項式と消失位置多項式の形式微分を使って、各消失位置の値を求める
         int[] locatorDerivative = new int[locator.length - 1];
@@ -100,11 +112,49 @@ public class RSErasure {
             }
 
             if (value != 0) {
-                System.out.println("消失訂正に失敗しました。非ゼロのシンドロームの添字: " + ell);
+                // System.out.println("消失訂正に失敗しました。非ゼロのシンドロームの添字: " + ell);
+                return null;
             }
         }
 
         // 復元した符号語を返す
         return r;
     }
+
+    // 多項式表示用メソッド
+    static void printPolynomial(String label, int[] coefficient) {
+
+        // 係数の配列を定数項から順に読む
+        String expression = "";
+        for (int degree = 0; degree < coefficient.length; degree++) {
+            if (coefficient[degree] == 0) {
+                continue;
+            }
+
+            // 係数をαのべき乗表現に変換する
+            int index = 0;
+            while (GF256.alphaPow(index) != coefficient[degree]) {
+                index++;
+            }
+            String term = "α^" + index;
+
+            // 定数港以外ではxのべき乗をつける
+            if (degree == 1) {
+                term += "x";
+            } else if (degree > 1) {
+                term += "x^" + degree;
+            }
+            if (!expression.isEmpty()) {
+                expression += " + ";
+            }
+            expression += term;
+        }
+
+        // 全係数がゼロの場合は、式を 0 と表示する
+        if (expression.isEmpty()) {
+            expression = "0";
+        }
+        System.out.println(label + " = " + expression);
+    }
+
 }
