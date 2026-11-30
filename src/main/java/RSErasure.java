@@ -48,7 +48,7 @@ public class RSErasure {
             }
         }
 
-        // 誤り評価多項式 Ω(x) を計算
+        // 誤り評価多項式 Ω(x) = シンドローム多項式 × 消失位置多項式 を計算
         int[] omega = new int[syndNum];
         for (int i = 0; i < syndromes.length; i++) {
             for (int j = 0; j < locator.length && i + j < syndNum; j++) {
