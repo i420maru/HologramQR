@@ -31,8 +31,8 @@ public class Main {
         // === ユーザーの入力 ここから ===
         int version = 2;
         String ecLevel = "L";
-        String dataA = "https://www.aaaaaaaaa";
-        String dataB = "https://www.bbbbaaaaa";
+        String dataA = "https://www.aaaaaaa.com/";
+        String dataB = "https://www.aaaabbb.com/";
         // === ユーザーの入力 ここまで =
 
         // モードの指定
@@ -243,7 +243,7 @@ public class Main {
                 }
                 // ビット番号からQR行列上の座標を参照できるようにする
                 List<int[]> bitPositions = buildBitPositionMap(version, ecLevel, bestMask);
-                
+
                 // ドットについての設定
                 int dotSize = 3;
                 int dotInset = (scale - dotSize) / 2;
@@ -253,13 +253,13 @@ public class Main {
                     int[] position = bitPositions.get(bitIndex);
                     int px = (position[0] + margin) * scale;
                     int py = (position[1] + margin) * scale;
-                    
+
                     // 出力する画像に応じて対象モジュールを黒ドットまたは赤枠で書く
-                    if(drawDots == true){
+                    if (drawDots == true) {
 
                         // ドットを黒で書く
                         int shiftX = 1;
-                        if(bestMatrix.get(position[0], position[1]) == 1){
+                        if (bestMatrix.get(position[0], position[1]) == 1) {
                             shiftX = -1;
                         }
 
@@ -268,7 +268,7 @@ public class Main {
                         graphics.fillRect(px, py, scale, scale);
                         graphics.setColor(Color.BLACK);
                         graphics.fillRect(px + dotInset + shiftX, py + dotInset, dotSize, dotSize);
-                    } else{
+                    } else {
                         // モジュールの外周に赤枠を描く
                         graphics.setColor(Color.RED);
                         graphics.drawRect(px, py, scale - 1, scale - 1);

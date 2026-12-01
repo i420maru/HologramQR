@@ -26,9 +26,9 @@ public class CodewordSearch {
 
         // 探索ループ
         int searchCount = 0;
-        while (searchCount < 1000000) {
+        while (true) {
 
-            // 探索数を更新
+            // 探索数を1増やす
             searchCount++;
 
             // 符号語Aを複製し、情報コードBを先頭にコピーする
@@ -40,9 +40,6 @@ public class CodewordSearch {
                 int erasurePosition = erasurePositions[i];
                 erasuredCodewordB[erasurePosition] = 0;
             }
-
-            // 毎ループごとに表示
-            // System.out.println(searchCount + "回目の復号計算");
 
             // 消失点を含んだ符号語Bをユークリッド法で復号
             int[] codewordB = RSErasure.decodeWithErasures(erasuredCodewordB, n, n - k, erasurePositions);
@@ -66,13 +63,13 @@ public class CodewordSearch {
                 int distanceA1B1 = distanceAB - (2 * t);
 
                 // 消失数がn-k未満で復号できた回を表示する
-                if (erasurePositions.length < n - k) {
-                    System.out.println("探索" + searchCount + "回目");
-                    System.out.println("消失点の個数" + erasurePositions.length);
-                    System.out.println("消失位置: " + Arrays.toString(erasurePositions));
-                    System.out.println("符号語A'B'間の距離: " + distanceA1B1);
-                    System.out.println();
-                }
+                // if (erasurePositions.length < n - k) {
+                // System.out.println("探索" + searchCount + "回目");
+                // System.out.println("消失点の個数" + erasurePositions.length);
+                // System.out.println("消失位置: " + Arrays.toString(erasurePositions));
+                // System.out.println("符号語A'B'間の距離: " + distanceA1B1);
+                // System.out.println();
+                // }
 
                 // 最良距離を書き換える前に、距離が縮まったかを記録する
                 boolean distanceImproved = (bestSearchCount != 0) && (distanceA1B1 < bestDistanceA1B1);
@@ -91,15 +88,20 @@ public class CodewordSearch {
                 int[] recordedPositions = Arrays.copyOf(onebitSymbolPositions, onebitSymbolNum);
 
                 // 距離が2t+2以下で末尾の2シンボルがともに1ビットかどうかを判定する
-                boolean meetsExitCondition = distanceA1B1 <= targetDistance
+                boolean meetsExitCondition = distanceA1B1 == targetDistance
                         && Integer.bitCount(codewordC[n - 2]) == 1
                         && Integer.bitCount(codewordC[n - 1]) == 1;
 
-                // 初回と終了時は採用し、それ以外は距離、個数、位置番号の和の順に比較する
-                if (meetsExitCondition || bestSearchCount == 0 || distanceA1B1 < bestDistanceA1B1 ||
-                        (distanceA1B1 == bestDistanceA1B1 && onebitSymbolNum > bestOnebitSymbPositions.length) ||
-                        (distanceA1B1 == bestDistanceA1B1 && onebitSymbolNum == bestOnebitSymbPositions.length
-                                && onebitPositionSum > bestOnebitPositionSum)) {
+                // 距離2以上の候補に対して、従来の採用条件を適用する
+                if ((distanceA1B1 >= targetDistance)
+                        && (meetsExitCondition
+                                || bestSearchCount == 0
+                                || distanceA1B1 < bestDistanceA1B1
+                                || (distanceA1B1 == bestDistanceA1B1
+                                        && onebitSymbolNum > bestOnebitSymbPositions.length)
+                                || (distanceA1B1 == bestDistanceA1B1
+                                        && onebitSymbolNum == bestOnebitSymbPositions.length
+                                        && onebitPositionSum > bestOnebitPositionSum))) {
 
                     // 採用した候補を記録する
                     bestCodewordB = codewordB;
@@ -159,7 +161,7 @@ public class CodewordSearch {
                 }
 
                 // 距離が縮まった消失数を1個減らして再開
-                if ((distanceImproved == true) && (erasurePositions.length > 0)) {
+                if ((distanceImproved == true) && (distanceA1B1 > targetDistance) && (erasurePositions.length > 0)) {
                     erasurePositions = new int[erasurePositions.length - 1];
                     for (int i = 0; i < erasurePositions.length; i++) {
                         erasurePositions[i] = n - 1 - i;

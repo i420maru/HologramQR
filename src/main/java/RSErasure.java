@@ -3,14 +3,7 @@
 
 public class RSErasure {
 
-    // ------------------------------------------------------------------
-    // メインのメソッド: 消失誤り訂正を実行して復元した n シンボルを返す
-    //
     // receivedWord : 長さ n の配列。既知シンボルを格納、消失位置は 0
-    // n : 符号長
-    // syndNum : シンドローム数（= 消失点の個数 = n-k）
-    // erasurePositions: 消失位置の配列
-    // ------------------------------------------------------------------
     public static int[] decodeWithErasures(int[] receivedWord, int n, int syndNum, int[] erasurePositions) {
 
         // 訂正可能をを確認する
@@ -57,18 +50,20 @@ public class RSErasure {
             }
         }
 
+        // ★★★★★★★★★★★★★★★★★★
+        // 誤り評価多項式の x^m 以上の係数を確認し、復号できない組を除外する
+        // ★★★★★★★★★★★★★★★★★★
+        for (int degree = m; degree < syndNum; degree++) {
+            if (omega[degree] != 0) {
+                return null;
+            }
+        }
+
         // 多項式を表示
         // printPolynomial("シンドローム多項式 S(x)", syndromes);
         // printPolynomial("消失位置多項式 Λ(x)", locator);
         // printPolynomial("誤り評価多項式 Ω(x)", omega);
         // System.out.println();
-
-        // 誤り評価多項式の x^m 以上の係数を確認し、復号できない組を除外する
-        for(int degree = m; degree < syndNum; degree++){
-            if(omega[degree] != 0){
-                return null;
-            }
-        }
 
         // 誤り評価多項式と消失位置多項式の形式微分を使って、各消失位置の値を求める
         int[] locatorDerivative = new int[locator.length - 1];
